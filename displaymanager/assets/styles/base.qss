@@ -1,0 +1,61 @@
+/* Tokens like @bg@ are replaced by ui/theme.py */
+QWidget { background: @bg@; color: @text@; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; font-size: 10pt; }
+QMainWindow, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget { background: @bg@; }
+QScrollArea { border: none; }
+QLabel { background: transparent; }
+QLabel#h1 { font-size: 22pt; font-weight: 600; }
+QLabel#h2 { font-size: 12pt; font-weight: 600; }
+QLabel#muted { color: @muted@; font-size: 9.5pt; }
+QLabel#tag, QLabel#tagAccent, QLabel#tagOk, QLabel#tagWarn, QLabel#tagBad { border-radius: 9px; padding: 2px 9px; font-size: 8.5pt; font-weight: 600; }
+QLabel#tag { background: @surface2@; color: @muted@; }
+QLabel#tagAccent { background: @accent_soft@; color: @accent@; }
+QLabel#tagOk { background: @success@; color: #ffffff; }
+QLabel#tagWarn { background: @warning@; color: #ffffff; }
+QLabel#tagBad { background: @danger@; color: #ffffff; }
+
+#sidebar { background: @surface3@; border-right: 1px solid @border@; }
+#sidebar QLabel#brand { font-size: 12.5pt; font-weight: 700; background: transparent; }
+#sidebar QLabel#brandIcon { background: transparent; }
+#sidebar QPushButton { text-align: left; padding: 10px 14px; border: none; border-radius: 18px;
+                       background: transparent; color: @muted@; font-size: 10.5pt; }
+#sidebar QPushButton:hover { background: @hover@; color: @text@; }
+#sidebar QPushButton:pressed { background: @pressed@; }
+#sidebar QPushButton:checked { background: @accent_soft@; color: @accent@; font-weight: 600; }
+#sidebar QPushButton#themeToggle { border: 1px solid @border@; border-radius: 10px; }
+
+QFrame#card { background: @surface@; border: 1px solid @border@; border-radius: 12px; }
+QFrame#card[selected="true"] { border: 2px solid @accent@; }
+QFrame#card QLabel { background: transparent; }
+QFrame#actionBar { background: @surface@; border-top: 1px solid @border@; }
+
+QPushButton { background: transparent; border: 1px solid @border@; border-radius: 8px; padding: 8px 16px; color: @text@; }
+QPushButton:hover { background: @hover@; border-color: @muted@; }
+QPushButton:pressed { background: @pressed@; }
+QPushButton:focus { border-color: @accent@; }
+QPushButton:disabled { color: @muted@; background: transparent; border-color: @border@; }
+QPushButton:checked { background: @accent_soft@; color: @accent@; border-color: @accent@; }
+QPushButton#primary { background: @accent@; color: @accent_text@; border: 1px solid @accent@; font-weight: 600; }
+QPushButton#primary:hover { background: @accent@; border-color: @text@; }
+QPushButton#primary:pressed { background: @accent@; border-color: @accent@; }
+QPushButton#primary:disabled { background: @surface2@; color: @muted@; border-color: @surface2@; }
+QPushButton#danger { background: @danger@; color: #ffffff; border: 1px solid @danger@; font-weight: 600; }
+
+QComboBox, QSpinBox { background: @surface@; border: 1px solid @border@; border-radius: 8px; padding: 6px 10px; min-height: 22px; }
+QComboBox:hover, QSpinBox:hover { border-color: @muted@; }
+QComboBox:focus, QSpinBox:focus, QComboBox:on { border-color: @accent@; }
+QComboBox:disabled, QSpinBox:disabled { color: @muted@; background: @surface2@; }
+QComboBox::drop-down { border: none; width: 24px; }
+QComboBox QAbstractItemView { background: @surface@; border: 1px solid @border@; border-radius: 8px; padding: 4px;
+                              selection-background-color: @accent_soft@; selection-color: @accent@; outline: none; }
+QCheckBox { spacing: 8px; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
+QScrollBar::handle:vertical { background: @border@; border-radius: 4px; min-height: 28px; }
+QScrollBar::handle:vertical:hover { background: @muted@; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
+QScrollBar::handle:horizontal { background: @border@; border-radius: 4px; min-width: 28px; }
+QScrollBar::handle:horizontal:hover { background: @muted@; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QToolTip { background: @surface2@; color: @text@; border: 1px solid @border@; border-radius: 6px; padding: 4px 8px; }
+QDialog { background: @bg@; }
+QMessageBox { background: @bg@; }
