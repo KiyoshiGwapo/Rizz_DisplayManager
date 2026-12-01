@@ -7,8 +7,8 @@ from PySide6.QtCore import QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from ...services.windows import input as winput
-from ...services.windows.hotkey import GlobalHotkey
+from ...services import input_service as winput
+from ...services.hotkey import GlobalHotkey
 from ...utils.remote_map import fit_rect, monitor_to_widget, widget_to_monitor
 
 log = logging.getLogger(__name__)
@@ -24,6 +24,7 @@ class RemoteViewWidget(QWidget):
         self._rect = (0, 0, 0, 0)
         self._controlling = False
         self._hotkey: GlobalHotkey | None = None
+        self.control_allowed = True    # False when the platform cannot control input
         self.hotkey_ok = True      # False if Space could not be registered
         self.setMouseTracking(True)
         self.setMinimumSize(320, 180)
@@ -71,6 +72,8 @@ class RemoteViewWidget(QWidget):
         """Capture the mouse onto the monitor. Returns False (and stays idle) when it cannot."""
         if self._controlling:
             return True
+        if not self.control_allowed:
+            return False
         x, y, w, h = self._rect
         if w <= 0 or h <= 0:
             return False

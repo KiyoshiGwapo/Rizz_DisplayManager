@@ -125,3 +125,11 @@ def set_topology(kind: str) -> None:
     rc = n.user32.SetDisplayConfig(0, None, 0, None, flag | n.SDC_APPLY)
     if rc:
         raise DisplayError(f"Could not switch display mode. {describe_error(rc)}")
+
+
+def force_redetect() -> None:
+    """Ask Windows to re-enumerate outputs and modes, keeping the current configuration."""
+    flags = n.SDC_APPLY | n.SDC_USE_DATABASE_CURRENT | n.SDC_FORCE_MODE_ENUMERATION
+    rc = n.user32.SetDisplayConfig(0, None, 0, None, flags)
+    if rc:
+        raise DisplayError(f"Could not re-detect displays. {describe_error(rc)}")

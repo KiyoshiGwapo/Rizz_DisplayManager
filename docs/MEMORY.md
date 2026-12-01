@@ -2,6 +2,16 @@
 
 A running log of decisions and lessons that are not obvious from the code. Newest first.
 
+## 2026-12-01 — Linux support and Connections
+- **Decision**: backend split. `DisplayService` is the platform-neutral base; `WindowsDisplayService` (`services/windows/backend.py`) and `LinuxDisplayService` (`services/linux/`) implement it. `create_display_service()` picks by `sys.platform`.
+- **Wayland read-only**: Wayland (and headless) lists screens from `/sys/class/drm` and cannot change them. Every change raises `DisplayError` with one plain reason. Per-desktop D-Bus APIs (GNOME, KDE) were rejected as too large for the gain.
+- **X11**: full support via `xrandr` (one call applies a whole layout) and python-xlib for the pointer. Remote View on Linux uses a soft clip (the pointer is pulled back each tick), because X11 has no global clip.
+- **Connections = guided helper (approach A)**: live diagnosis, one-click fixes, checklist, and a screen list. Rejected: buttons only (the friend cannot tell what is wrong) and a background auto-fixer (changes screens without consent, breaks rule 2).
+- **Sound opens settings only**: the Sound button opens system sound settings and never switches the audio device.
+- **Placement**: Connections sits before About (sidebar: Overview 0, Settings 1, Arrangement 2, Live Wall 3, Remote View 4, Connections 5, About 6), so existing indices stay.
+- **Fixes**: every display fix from Connections goes through confirm + `SafeApplier` (snapshot, countdown, revert).
+- Spec: `docs/superpowers/specs/2026-12-01-linux-and-connections-design.md`. Plan: `docs/superpowers/plans/2026-12-01-linux-and-connections.md`.
+
 ## 2026-11-26 — Live Wall
 - **Decision**: one `MultiGrabber` (5 fps, one worker thread, all active monitors, thumbnails max 640 px) instead of one 24 fps `ScreenGrabber` per monitor. Capture runs only while the Live Wall page is visible.
 - **Why**: per-monitor 24 fps grabbers multiply CPU cost with each monitor. Thumbnails do not need full frame rate.

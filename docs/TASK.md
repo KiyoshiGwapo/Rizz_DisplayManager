@@ -1,6 +1,18 @@
 # Tasks
 
-Last updated: 2026-11-26
+Last updated: 2026-12-01
+
+## Done — Linux + Connections (196 tests pass)
+Spec: `docs/superpowers/specs/2026-12-01-linux-and-connections-design.md`.
+Plan: `docs/superpowers/plans/2026-12-01-linux-and-connections.md`.
+- [x] Tasks 1–5: platform layer (`DisplayService` base, `WindowsDisplayService`, `LinuxDisplayService` X11 + read-only Wayland), Linux input and hotkey, `Connections` page (guided "Connect a TV" helper, screen list), `run.sh`, tests
+- [x] Task 6: docs (RULES, CLAUDE, PROJECT_STRUCTURE, ARCHITECTURE, README, MEMORY, TASK)
+- [ ] Manual: HDMI TV on Windows: each Connections state (no TV found, plugged in but picture off, "My TV says No signal", working)
+- [ ] Manual: HDMI TV on Windows: each Connections fix (Show same picture, Use as second screen, TV only, Fix 'No signal', Look for screens again) confirms and shows the revert countdown
+- [ ] Manual: Sound settings opens settings without switching audio; Cast wirelessly opens Cast settings
+- [ ] Manual: Linux X11 detect, apply, and Remote View (soft clip keeps the pointer on the target)
+- [ ] Manual: Linux Wayland starts and is read-only
+- [ ] Manual (Windows): Duplicate mode with a TV shows on the Connections page as working
 
 ## Done — Live Wall (106 tests pass)
 Spec: `docs/superpowers/specs/2026-11-26-live-wall-design.md`.

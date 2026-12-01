@@ -21,6 +21,10 @@ class SafeApplier:
     def run(self, action: Callable[[], None]) -> bool:
         """Run `action`, ask the user to confirm, revert if they don't. True if kept."""
         state, service = self.state, self.state.service
+        caps = service.capabilities
+        if not caps.can_apply:
+            self._error("Can't change displays", caps.reason)
+            return False
         state.busy = True
         try:
             try:

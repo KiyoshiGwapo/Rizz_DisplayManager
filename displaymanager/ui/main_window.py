@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainW
 
 from ..pages.about_page import AboutPage
 from ..pages.arrangement_page import ArrangementPage
+from ..pages.connections_page import ConnectionsPage
 from ..pages.live_wall_page import LiveWallPage
 from ..pages.overview_page import OverviewPage
 from ..pages.remote_view_page import RemoteViewPage
@@ -35,8 +36,9 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.live_wall = LiveWallPage(state)
         self.remote_view = RemoteViewPage(state)
+        self.connections = ConnectionsPage(state)
         for page in (self.overview, self.settings_page, self.arrangement,
-                     self.live_wall, self.remote_view, AboutPage()):
+                     self.live_wall, self.remote_view, self.connections, AboutPage()):
             self.stack.addWidget(page)
 
         self.status = QLabel("")
@@ -76,6 +78,7 @@ class MainWindow(QMainWindow):
         self.sidebar.themeToggled.connect(state.toggle_theme)
         self.live_wall.monitorOpened.connect(self._open_remote)
         self.overview.modeRequested.connect(self.request_mode)
+        self.connections.modeRequested.connect(self.request_mode)
         self.overview.configureRequested.connect(self._configure)
         state.themeChanged.connect(self._apply_theme)
         state.pendingChanged.connect(self._sync_bar)
@@ -128,6 +131,9 @@ class MainWindow(QMainWindow):
             what, action = "extend your desktop across all displays", svc.set_extend
         elif kind == "duplicate":
             what, action = "show the same picture on all displays", svc.set_duplicate
+        elif kind == "safe":
+            self._request_safe(device)
+            return
         else:
             mon = self.state.monitor(device)
             num = mon.number if mon else "?"
@@ -137,6 +143,28 @@ class MainWindow(QMainWindow):
                              "and you'll be asked to confirm."):
             return
         self.applier.run(action)
+
+    def _request_safe(self, device: str) -> None:
+        from ..utils.connection_doctor import safe_mode
+        svc = self.state.service
+        mon = self.state.monitor(device)
+        mode = None
+        if mon:
+            try:
+                mode = safe_mode(svc.supported_modes(mon))
+            except Exception:
+                mode = None
+        if mode is None:
+            self.state.message.emit("No picture size that TVs usually accept was found.")
+            return
+        what = (f"set Display {mon.number} to a picture size most TVs accept "
+                f"({mode.width}×{mode.height} at {mode.refresh} Hz)")
+        if not self._confirm("Change display mode?",
+                             f"This will {what}. Screens may flicker or go blank for a moment, "
+                             "and you'll be asked to confirm."):
+            return
+        if self.applier.run(lambda: svc.set_safe_mode(device)):
+            self.connections.clear_no_signal()
 
     def _confirm(self, title: str, text: str) -> bool:
         box = QMessageBox(QMessageBox.Icon.Question, title, text,

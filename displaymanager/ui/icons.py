@@ -46,6 +46,12 @@ ICONS: dict[str, str] = {
     "duplicate": _R.format(8, 8, 14, 14, 2)
                  + '<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     "configure": '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+    "connections": '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    "hdmi": '<path d="M3 7h18v6l-3 4H6l-3-4Z"/><path d="M8 11h8"/>',
+    "usb": '<circle cx="10" cy="7" r="1"/><circle cx="4" cy="20" r="1"/><circle cx="20" cy="14" r="1"/>'
+           '<path d="M10 8v6.5M4 19l6-4.5M10 14.5l10-.5M10 3v1"/>',
+    "wireless": '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
+    "laptop": _R.format(4, 4, 16, 12, 2) + '<path d="M2 20h20"/>',
 }
 
 
@@ -56,6 +62,7 @@ ICON_COLORS: dict[str, str] = {
     "moon": "#A5B4FC", "apply": "#22C55E", "cancel": "#EF4444", "identify": "#06B6D4",
     "warning": "#F59E0B", "refresh": "#3B82F6", "reset": "#F97316", "star": "#FACC15",
     "pointer": "#EC4899", "extend": "#8B5CF6", "duplicate": "#14B8A6", "configure": "#A78BFA",
+    "connections": "#34D399", "hdmi": "#F59E0B", "usb": "#818CF8", "wireless": "#38BDF8", "laptop": "#94A3B8",
 }
 
 

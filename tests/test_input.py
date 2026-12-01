@@ -2,7 +2,12 @@
 from ctypes import wintypes as wt
 from unittest import mock
 
+import sys
+
 import pytest
+
+if sys.platform != "win32":
+    pytest.skip("Windows only", allow_module_level=True)
 
 from displaymanager.services.windows import input as winput
 from displaymanager.services.windows import native as n

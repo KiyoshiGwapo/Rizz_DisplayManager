@@ -48,6 +48,7 @@ class Monitor:
     height: int = 0
     refresh: int = 0
     orientation: Orientation = Orientation.LANDSCAPE
+    mirrors: tuple[str, ...] = ()   # connection technology of other screens showing the same picture
 
     @property
     def number(self) -> int:
@@ -70,7 +71,8 @@ class Monitor:
     def signature(self) -> tuple:
         return (self.device_name, self.monitor_id, self.name, self.connection,
                 self.connected, self.active, self.primary, self.x, self.y,
-                self.width, self.height, self.refresh, int(self.orientation))
+                self.width, self.height, self.refresh, int(self.orientation),
+                self.mirrors)
 
 
 @dataclass
@@ -114,3 +116,12 @@ class Layout:
 
     def copy(self) -> "Layout":
         return Layout({k: replace(v) for k, v in self.configs.items()}, self.primary)
+
+
+@dataclass(frozen=True)
+class Capabilities:
+    """What the current platform/session can do. `reason` explains any False flag."""
+    can_apply: bool = True
+    can_capture: bool = True
+    can_control: bool = True
+    reason: str = ""

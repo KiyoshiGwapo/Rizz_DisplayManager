@@ -6,8 +6,8 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QPushB
 from . import icons
 from .theme import DARK, Theme
 
-NAV_ITEMS = ["Overview", "Display Settings", "Display Arrangement", "Live Wall", "Remote View", "About"]
-NAV_ICONS = ["overview", "display-settings", "arrangement", "live-wall", "remote-view", "about"]
+NAV_ITEMS = ["Overview", "Display Settings", "Display Arrangement", "Live Wall", "Remote View", "Connections", "About"]
+NAV_ICONS = ["overview", "display-settings", "arrangement", "live-wall", "remote-view", "connections", "about"]
 
 
 class Sidebar(QFrame):

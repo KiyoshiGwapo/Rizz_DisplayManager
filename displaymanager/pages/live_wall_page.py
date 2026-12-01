@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (QFrame, QGridLayout, QLabel, QScrollArea, QSizePolicy,
                                QVBoxLayout, QWidget)
 
+from ..models.display import Capabilities
 from ..services.capture_service import MultiGrabber
 from ..state import AppState
 
@@ -121,6 +122,11 @@ class LiveWallPage(QWidget):
         state.monitorsChanged.connect(self._rebuild)
         self._rebuild()
 
+    @property
+    def _caps(self) -> Capabilities:
+        svc = getattr(self.state, "service", None)
+        return getattr(svc, "capabilities", None) or Capabilities()
+
     def _rebuild(self) -> None:
         mons = list(self.state.active)
         self.grabber.set_targets({m.device_name: (m.x, m.y, m.width, m.height) for m in mons})
@@ -129,7 +135,7 @@ class LiveWallPage(QWidget):
         if key == self._key:
             return
         self._key = key
-        self.status.setText("")
+        self.status.setText("" if self._caps.can_capture else self._caps.reason)
         for t in self.tiles.values():
             self._grid.removeWidget(t)
             t.setParent(None)
@@ -154,7 +160,10 @@ class LiveWallPage(QWidget):
 
     def showEvent(self, e) -> None:
         self._rebuild()
-        self.grabber.start()
+        if self._caps.can_capture:
+            self.grabber.start()
+        else:
+            self.status.setText(self._caps.reason)
         super().showEvent(e)
 
     def hideEvent(self, e) -> None:

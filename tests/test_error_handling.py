@@ -12,7 +12,7 @@ from PySide6.QtCore import QEventLoop, QSettings, QTimer
 from displaymanager.models.display import Monitor
 from displaymanager.services import capture_service
 from displaymanager.services.capture_service import ScreenGrabber
-from displaymanager.services.display_service import DisplayService, Snapshot
+from displaymanager.services.display_service import Snapshot
 from displaymanager.services.errors import DisplayError
 from displaymanager.state import AppState
 from displaymanager.ui import safe_apply
@@ -20,8 +20,13 @@ from displaymanager.ui.widgets.remote_view_widget import RemoteViewWidget
 from displaymanager.utils import logging_setup
 from displaymanager.utils.settings import AppSettings
 
+if sys.platform == "win32":
+    from displaymanager.services.windows.backend import WindowsDisplayService
+
+win_only = pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+
 RVW = "displaymanager.ui.widgets.remote_view_widget"
-DS = "displaymanager.services.display_service"
+DS = "displaymanager.services.windows.backend"
 
 
 # ------------------------------------------------------------------ logging
@@ -138,32 +143,36 @@ def test_capture_repeated_grab_failures_stop_worker(monkeypatch):
 
 
 # ----------------------------------------------------------- display service
+@win_only
 def test_detect_survives_current_mode_failure():
     from displaymanager.services.windows import gdi
     out = gdi.AdapterOutput(r"\\.\DISPLAY1", "gpu", True, True, True, "Generic", "path")
     with patch(f"{DS}.displayconfig.query_target_names", side_effect=OSError), \
          patch(f"{DS}.gdi.enum_outputs", return_value=[out]), \
          patch(f"{DS}.gdi.current_mode", side_effect=OSError("x")):
-        mons = DisplayService().detect()
+        mons = WindowsDisplayService().detect()
     assert len(mons) == 1 and not mons[0].active
 
 
+@win_only
 def test_detect_enum_failure_is_display_error():
     with patch(f"{DS}.displayconfig.query_target_names", return_value=({}, {})), \
          patch(f"{DS}.gdi.enum_outputs", side_effect=OSError("x")):
         with pytest.raises(DisplayError):
-            DisplayService().detect()
+            WindowsDisplayService().detect()
 
 
+@win_only
 def test_supported_modes_failure_is_display_error():
     mon = Monitor(device_name=r"\\.\DISPLAY1", monitor_id="a", name="m")
     with patch(f"{DS}.gdi.list_modes", side_effect=OSError("x")):
         with pytest.raises(DisplayError):
-            DisplayService().supported_modes(mon)
+            WindowsDisplayService().supported_modes(mon)
 
 
+@win_only
 def test_restore_falls_back_when_displayconfig_raises_oserror():
-    svc = DisplayService()
+    svc = WindowsDisplayService()
     snap = Snapshot(config=object(), layout=MagicMock())
     snap.layout.copy.return_value = MagicMock(configs={})
     with patch(f"{DS}.displayconfig.restore", side_effect=OSError("bad")), \
@@ -174,8 +183,9 @@ def test_restore_falls_back_when_displayconfig_raises_oserror():
     apply.assert_called_once()
 
 
+@win_only
 def test_restore_wraps_unexpected_gdi_error():
-    svc = DisplayService()
+    svc = WindowsDisplayService()
     snap = Snapshot(config=None, layout=MagicMock())
     snap.layout.copy.return_value = MagicMock(configs={})
     with patch.object(svc, "detect", return_value=[]), \
@@ -283,3 +293,64 @@ def test_capture_failure_on_page_releases_control():
         page._on_capture_failed("Screen capture stopped: x")
     end.assert_called_once()
     assert "stopped" in page.warning.text()
+
+
+def test_safe_applier_read_only_shows_one_warning_before_snapshot():
+    from displaymanager.models.display import Capabilities
+    svc = MagicMock()
+    svc.capabilities = Capabilities(False, False, False, "Wayland says no")
+    st = MagicMock(service=svc)
+    with patch.object(safe_apply.QMessageBox, "warning") as warn:
+        assert safe_apply.SafeApplier(st, None).run(lambda: None) is False
+    warn.assert_called_once()
+    assert warn.call_args.args[1:] == ("Can't change displays", "Wayland says no")
+    svc.snapshot.assert_not_called()
+    svc.restore.assert_not_called()
+
+
+# ------------------------------------------- Duplicate mode: mirrored child monitors
+@win_only
+def test_enum_outputs_collects_active_mirror_children():
+    from displaymanager.services.windows import gdi, native as n
+    ACTIVE = n.DISPLAY_DEVICE_ACTIVE
+
+    def fake(device, idx, ptr, flags):
+        dd = ptr._obj if hasattr(ptr, "_obj") else ptr
+        if device is None:
+            if idx > 0:
+                return 0
+            dd.DeviceName, dd.DeviceString = r"\.\DISPLAY1", "gpu"
+            dd.StateFlags = n.DISPLAY_DEVICE_ATTACHED_TO_DESKTOP | n.DISPLAY_DEVICE_PRIMARY_DEVICE
+            return 1
+        kids = {0: ("Panel", r"\?\panel", ACTIVE), 1: ("TV", r"\?\tv", ACTIVE),
+                2: ("Off", r"\?\off", 0)}
+        if idx not in kids:
+            return 0
+        dd.DeviceString, dd.DeviceID, dd.StateFlags = kids[idx]
+        return 1
+
+    fake_user32 = MagicMock()
+    fake_user32.EnumDisplayDevicesW.side_effect = fake
+    with patch.object(n, "user32", fake_user32), patch.object(n, "byref", lambda o: o):
+        outs = gdi.enum_outputs()
+    assert len(outs) == 1
+    assert outs[0].monitor_path == r"\?\panel"
+    assert outs[0].mirror_paths == [r"\?\tv"]
+
+
+@win_only
+def test_detect_fills_mirrors_from_target_technology():
+    from displaymanager.services.windows import gdi
+    from displaymanager.services.windows.displayconfig import TargetInfo
+    out = gdi.AdapterOutput(r"\.\DISPLAY1", "gpu", True, True, True, "Generic", r"\?\panel",
+                            [r"\?\tv", r"\?\unknown"])
+    dm = MagicMock(dmPelsWidth=1920, dmPelsHeight=1080, dmDisplayFrequency=60,
+                   dmDisplayOrientation=0)
+    by_path = {r"\?\panel": MagicMock(friendly="Panel", technology="Internal"),
+               r"\?\tv": MagicMock(friendly="TV", technology="HDMI")}
+    with patch(f"{DS}.displayconfig.query_target_names", return_value=(by_path, {})), \
+         patch(f"{DS}.gdi.enum_outputs", return_value=[out]), \
+         patch(f"{DS}.gdi.current_mode", return_value=dm):
+        mons = WindowsDisplayService().detect()
+    assert mons[0].mirrors == ("HDMI", "")
+    assert mons[0].signature() != Monitor(**{**mons[0].__dict__, "mirrors": ()}).signature()

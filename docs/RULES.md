@@ -1,7 +1,7 @@
 # Rules
 
 ## Code
-1. Windows only (10/11). Anything that calls Windows lives in `services/`; UI never calls Windows directly.
+1. Windows 10/11 and Linux (X11 full, Wayland read-only). Anything that calls the OS lives in `services/`; UI never calls the OS directly.
 2. Display edits stay *pending* until Apply; every apply goes through `SafeApplier` (snapshot, countdown, revert).
 3. No simulation: the app changes the real configuration.
 4. All ctypes declarations (argtypes/restype/structs) live in `services/windows/native.py`.

@@ -2,9 +2,14 @@
 
     python diagnose.py
 """
-from displaymanager.services.display_service import DisplayService
+from displaymanager.services.display_service import create_display_service
 
-svc = DisplayService()
+import sys
+
+svc = create_display_service()
+if sys.platform.startswith("linux"):
+    print(f"Session: {getattr(svc, '_session', '?')}")
+    print(f"Capabilities: {svc.capabilities}")
 for m in svc.detect():
     print(f"Display {m.number}: {m.name} [{m.connection or '?'}]  {m.status}"
           f"{'  PRIMARY' if m.primary else ''}")

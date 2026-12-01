@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from ..models.display import Capabilities
 from ..services.capture_service import ScreenGrabber
 from ..state import AppState
 from ..ui import icons
@@ -70,6 +71,11 @@ class RemoteViewPage(QWidget):
         state.monitorsChanged.connect(self._on_monitors)
         self._fill_picker()
 
+    @property
+    def _caps(self) -> Capabilities:
+        svc = getattr(self.state, "service", None)
+        return getattr(svc, "capabilities", None) or Capabilities()
+
     # ------------------------------------------------------------ picker
     def _fill_picker(self, default_first: bool = True) -> None:
         self.picker.blockSignals(True)
@@ -107,15 +113,20 @@ class RemoteViewPage(QWidget):
             self.view.clear()
             self.grabber.set_target(0, 0, 0, 0)
             self.toggle_btn.setEnabled(False)
-            self.warning.setText("")
+            self.warning.setText("" if self._caps.can_capture else self._caps.reason)
             return
         rect = (mon.x, mon.y, mon.width, mon.height)
         if rect != self.view.monitor_rect and self.view.controlling:
             self.view.end_control()     # geometry changed under us: do not inject stale coordinates
         self.view.set_monitor_rect(*rect)
         self.grabber.set_target(*rect)
-        self.toggle_btn.setEnabled(True)
-        self._update_warning(rect)
+        caps = self._caps
+        self.view.control_allowed = caps.can_control
+        self.toggle_btn.setEnabled(caps.can_control)
+        if caps.can_capture and caps.can_control:
+            self._update_warning(rect)
+        else:
+            self.warning.setText(caps.reason)
 
     def _update_warning(self, rect) -> None:
         win = self.window()
@@ -148,7 +159,8 @@ class RemoteViewPage(QWidget):
     # --------------------------------------------------------- visibility
     def showEvent(self, e) -> None:
         self._apply_target()
-        self.grabber.start()
+        if self._caps.can_capture:
+            self.grabber.start()
         super().showEvent(e)
 
     def hideEvent(self, e) -> None:

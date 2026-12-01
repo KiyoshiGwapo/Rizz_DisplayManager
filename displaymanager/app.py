@@ -12,14 +12,10 @@ def main() -> int:
     install_excepthooks()
     log.info("Starting Display Manager (log: %s)", log_path)
 
-    if sys.platform != "win32":
-        print("Display Manager only runs on Windows 10/11.")
-        return 1
-
     try:
         from PySide6.QtWidgets import QApplication, QMessageBox
 
-        from .services.display_service import DisplayService
+        from .services.display_service import create_display_service
         from .state import AppState
         from .ui.main_window import MainWindow
         from .utils.settings import AppSettings
@@ -32,7 +28,7 @@ def main() -> int:
         return 2
 
     try:
-        state = AppState(DisplayService(), AppSettings())
+        state = AppState(create_display_service(), AppSettings())
         window = MainWindow(state)
         window.show()
     except Exception as exc:
